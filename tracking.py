@@ -1,9 +1,5 @@
-"""
-Perform 2-3 and 3-2 moves while tracking how edges are relabelled.
-"""
 from regina import *
 from tetRenum import tetRenumbering, tetIndexRenumbering
-
 
 
 def twoThreeTracking( triangle ):
@@ -218,8 +214,7 @@ def twoThreeTracking( triangle ):
                                 triGlu )
                         gluings.append(
                                 ( survive+j, verts[0][3],
-                                    survive+jjj, newGlu ) )
-                        
+                                    survive+jjj, newGlu ) )             
 
 
     # For each edge e in tri, find one tetrahedron that will meet e after we
@@ -357,16 +352,52 @@ def twoThreeTracking( triangle ):
             ###           |/_.'
             ###           0 ii
 
-            for ii in range(3):
-                if f == oldTet.face(2, (verts[i][ii])):
+            if f == oldTet.face(2, (verts[i][0])):
+                if i == 0:
+                    # verts[0][ii] because that is always the top of tet survive+ii
+                    # and i == 0 implied we were looking at an upper outer face
+                    faceLocations.append( (oldInd, survive, verts[0][0]) )
+                else: 
+                    # verts[0][3] because that is always the top of tet survive+ii
+                    # and i == 1 implied we were looking at a lower outer face
+                    faceLocations.append( (oldInd, survive, verts[0][3]) )
+
+            if f == oldTet.face(2, (verts[i][1])):
+                f_1 = oldTet.face(2, (verts[i][0]))
+                f_2 = oldTet.face(2, (verts[i][1]))
+                if f_1 == f_2:
+                    # this is a self gluing we already did
+                    print('2-3 self gluing between doomed 0 and 1')
+                    continue
+                else:
                     if i == 0:
                         # verts[0][ii] because that is always the top of tet survive+ii
                         # and i == 0 implied we were looking at an upper outer face
-                        faceLocations.append( (oldInd, survive+ii, verts[0][ii]) )
+                        faceLocations.append( (oldInd, survive+1, verts[0][1]) )
                     else: 
                         # verts[0][3] because that is always the top of tet survive+ii
                         # and i == 1 implied we were looking at a lower outer face
-                        faceLocations.append( (oldInd, survive+ii, verts[0][3]) )
+                        faceLocations.append( (oldInd, survive+1, verts[0][3]) )
+
+            if f == oldTet.face(2, (verts[i][2])):
+                f_1 = oldTet.face(2, (verts[i][0]))
+                f_2 = oldTet.face(2, (verts[i][1]))
+                f_3 = oldTet.face(2, (verts[i][2]))
+                if f_1 == f_3:
+                    # this is a self gluing we already did
+                    continue
+                if f_2 == f_3:
+                    # this is a self gluing we already did
+                    continue
+                else:
+                    if i == 0:
+                        # verts[0][ii] because that is always the top of tet survive+ii
+                        # and i == 0 implied we were looking at an upper outer face
+                        faceLocations.append( (oldInd, survive+2, verts[0][2]) )
+                    else: 
+                        # verts[0][3] because that is always the top of tet survive+ii
+                        # and i == 1 implied we were looking at a lower outer face
+                        faceLocations.append( (oldInd, survive+2, verts[0][3]) )
                     
 
     # Remove the two doomed tetrahedra, add three new tetrahedra, and then
@@ -785,7 +816,6 @@ def threeTwoTracking( edge):
 
             edgeLocations.append(
                     ( oldInd, survive+ii, Face3_1.faceNumber(newVertPerm) ) )
-    # print("EDGEs", edgeLocations)
 
     faceLocations = []
     for f in tri.triangles():
@@ -809,46 +839,6 @@ def threeTwoTracking( edge):
                 #  emb.vertices() comes from the embedding of the face f in oldTet
             faceLocations.append( (oldInd, newNum, Face3_2.faceNumber(embVert) ) )
         else:
-            # # try to see if the embedding from the other side of the face is a surviving tet
-            # emb2 = f.embedding(1)
-            # oldTet2 = emb2.simplex()
-            # oldNum2 = oldTet2.index()
-            # embVert2 = emb2.vertices()
-            # print("FACE LOCS CHECK 2", f, "index=", oldInd, "emb2=", emb2, "Tet=", oldTet2, "oldNum2=", oldNum2)
-            # try:
-            #     j = doomedTets.index(oldTet2)
-            # except ValueError:
-            #     # oldTet2 survives
-            #     newNum2 = newTetIndex[ oldNum2 ]
-            #     faceLocations.append( (oldInd, newNum2, Face3_2.faceNumber(embVert2) ) )
-            # else:
-                # this face is either a self gluing or another face besides the killed one
-                # that is shared between the two doomed tet
-                # If its a self gluing, then the face will be between two new tet
-                # If not, it will become a self gluing
-
-                # face verts[0][ii] of tetrahedron survive+ii will correspond to face
-                # verts[0][ii] of doomed[0]; and
-                # face verts[0][3] of tetrahedron survive+ii will correspond to face
-                # verts[1][ii] of doomed[1].
-            # for ii in range(2):
-            #     if f == oldTet.face(2, (verts[i][ii])):
-            #         # if j == 1:
-            #         #     faceLocations.append( (oldInd, survive+ii, verts[1][ii]) )
-            #         # else:
-            #         faceLocations.append( (oldInd, survive+ii, verts[i][ii]) )
-            
-            
-            
-            # for ii in range(2):
-            #     if f == oldTet.face(2, (verts[i][ii])):
-            #         if i == 0:
-            #             faceLocations.append( (oldInd, survive+ii, verts[1][3]) )
-            #         if i == 1:
-            #             faceLocations.append( (oldInd, survive+ii, verts[1][ii]) )
-            #         if i ==2:
-            #             faceLocations.append( (oldInd, survive+ii, verts[1][2]) )
-
             if f == oldTet.face(2, (verts[i][0])):
                 f_1 = oldTet.face(2, (verts[i][0]))
                 f_2 = oldTet.face(2, (verts[i][1]))
@@ -860,7 +850,6 @@ def threeTwoTracking( edge):
                         faceLocations.append( (oldInd, survive, verts[1][0]) )
                     if i ==2:
                         faceLocations.append( (oldInd, survive, verts[1][2]) )
-                # print('vert check', verts[i][ii])
                 else:
                     # not a self gluing
                     if i == 0:
@@ -875,7 +864,6 @@ def threeTwoTracking( edge):
                 f_2 = oldTet.face(2, (verts[i][1]))
                 if f_1 == f_2:
                     # this is a self gluing which we have already done
-                    print("we already dide")
                     continue
                 else:
                     # not a self gluing
@@ -887,9 +875,9 @@ def threeTwoTracking( edge):
                         faceLocations.append( (oldInd, survive+1, verts[1][2]) )
 
 
-                ###               survive + 1       see note in Research section of
-                ###                _________        noteability called TRACKING PICS               
-                ###              ,'\       /`.        for further clarification                  
+                ###               survive + 1       
+                ###                _________                      
+                ###              ,'\       /`.                         
                 ###            ,'   \ v10 /   `.                        
                 ###          ,'      \   /      `.                   
                 ###         / \       \ /       / \                  
