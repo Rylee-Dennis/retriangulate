@@ -1,3 +1,5 @@
+### edited from AlexHe98/idealedge/retriangulate/moves.py
+### to include tracking the relabeling of faces
 from regina import *
 from tetRenum import tetRenumbering, tetIndexRenumbering
 
